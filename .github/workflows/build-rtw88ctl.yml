@@ -1,0 +1,33 @@
+name: Build rtw88ctl
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Locate CLI source
+        run: find . -iname '*rtw88ctl*'
+
+      - name: Build CLI
+        run: |
+          SRC=$(find . -name rtw88ctl.c -print -quit)
+          test -n "$SRC"
+          clang -arch x86_64 \
+            -O2 \
+            -mmacosx-version-min=11.0 \
+            "$SRC" \
+            -framework IOKit \
+            -framework CoreFoundation \
+            -o rtw88ctl
+
+      - name: Verify binary
+        run: file rtw88ctl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rtw88ctl-x86_64
+          path: rtw88ctl
