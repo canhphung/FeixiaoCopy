@@ -55,12 +55,15 @@ jobs:
           find ctl -type f
           find . -name '*rtw88ctl*'
 
-      - name: Compile rtw88ctl
+            - name: Compile rtw88ctl
         run: |
+          set -euxo pipefail
+
           export PATH="/opt/osxcross/bin:$PATH"
 
-          SRC=$(find ctl -name 'rtw88ctl.c' -print -quit)
-          test -n "$SRC"
+          ls -la ctl/
+          command -v o64-clang
+          o64-clang --version
 
           mkdir -p dist
 
@@ -68,12 +71,12 @@ jobs:
             -arch x86_64 \
             -O2 \
             -mmacosx-version-min=11.0 \
-            -Ictl \
-            -Isrc \
-            "$SRC" \
+            ctl/main.c \
             -framework IOKit \
             -framework CoreFoundation \
             -o dist/rtw88ctl
+
+          file dist/rtw88ctl
 
       - name: Verify binary
         run: |
